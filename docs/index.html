@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f1e8">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <title>Add this bookmarklet</title>
+  <style>
+    :root{--paper:#f5f1e8;--ink:#171916;--muted:#62665f;--line:#cbc5b8;--card:#fffdf8;--accent:#246b55;--accent2:#d9f06c;--warn:#fff0c2;--shadow:0 12px 34px rgba(40,36,28,.09);font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;color-scheme:light}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--paper)}body{margin:0;color:var(--ink);background:radial-gradient(circle at 50% -8rem,#fff 0,transparent 30rem),var(--paper);font-size:16px;line-height:1.48;-webkit-text-size-adjust:100%}
+    button,input,textarea{font:inherit}.wrap{width:min(100% - 28px,720px);margin:auto}.mast{padding:max(24px,env(safe-area-inset-top)) 0 8px}h1{max-width:18ch;margin:0;font-size:clamp(1.9rem,8vw,3rem);line-height:1.02;letter-spacing:-.045em}h2{font-size:1.45rem;line-height:1.12;letter-spacing:-.025em;margin:0}h3{font-size:1.05rem;margin:0}.lead{max-width:39rem;margin:13px 0 0;color:var(--muted);font-size:1rem}.notice{display:none;margin-top:16px;padding:12px 14px;border:1px solid #dfc56e;border-radius:14px;background:var(--warn);font-weight:650}.notice.show{display:block}
+    .payload{margin:0 auto 28px;padding:18px;border:1.5px solid var(--ink);border-radius:22px;background:var(--card);box-shadow:var(--shadow)}.payload-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.validity{white-space:nowrap;border-radius:99px;padding:5px 9px;background:#ece9e0;color:var(--muted);font-size:.73rem;font-weight:800}.validity.good{background:#d9f1df;color:#175e37}.validity.bad{background:#f5d9d4;color:#872d22}.title-row{display:grid;grid-template-columns:auto 1fr;gap:7px;margin:16px 0 9px;align-items:center}.title-row strong{font-size:.85rem}.title-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--accent);font-weight:800}.code{display:block;width:100%;min-height:104px;resize:vertical;border:1px solid var(--line);border-radius:13px;background:#f1efe8;color:#252824;padding:13px;font:600 .8rem/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;word-break:break-all}.copy{display:block;min-height:40px;margin-top:10px;border:1px solid var(--ink);border-radius:10px;background:var(--ink);color:white;padding:7px 14px;font-weight:800;touch-action:manipulation}.copy:active{transform:translateY(1px)}
+    .detected{padding:22px 0 28px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}.pill{border:1px solid var(--line);border-radius:99px;padding:5px 9px;background:rgba(255,255,255,.5);font-size:.75rem;font-weight:750}.guide{border:1px solid var(--line);border-radius:22px;background:var(--card);overflow:hidden;box-shadow:var(--shadow)}.guide-top{display:flex;align-items:center;gap:11px;padding:15px 16px;border-bottom:1px solid var(--line)}.browser-icon{width:37px;height:37px;flex:0 0 37px}.guide-top p{margin:2px 0 0;color:var(--muted);font-size:.82rem}.art{padding:10px 10px 0;background:linear-gradient(135deg,#edeee8,#f8f5ed)}.art svg{display:block;width:100%;height:auto;max-height:440px}.steps{list-style:none;margin:0;padding:10px 16px 17px;counter-reset:step}.steps li{display:grid;grid-template-columns:29px 1fr;gap:10px;padding:9px 0}.steps li+li{border-top:1px dashed var(--line)}.steps li:before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:27px;height:27px;border:1.5px solid var(--ink);border-radius:50%;background:var(--accent2);font-weight:900;font-size:.82rem}.steps strong{display:block;margin-bottom:2px}.steps span{color:var(--muted);font-size:.91rem}.important{color:var(--ink)!important;background:linear-gradient(transparent 55%,#e9f59d 55%)}
+    .all{padding:8px 0 42px}.all details{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.all summary{padding:18px 2px;cursor:pointer;font-weight:850;list-style:none}.all summary::-webkit-details-marker{display:none}.all summary:after{content:"＋";float:right}.all details[open] summary:after{content:"−"}.grid{display:grid;gap:15px;padding:2px 0 20px}.grid .guide{box-shadow:none}.api{padding:4px 0 38px}.api-card{padding:18px;border:1.5px solid var(--ink);border-radius:22px;background:var(--card);box-shadow:var(--shadow)}.api-card>p{margin:8px 0 14px;color:var(--muted)}.api .eyebrow{display:flex;gap:8px;align-items:center;color:var(--accent);font-size:.77rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}.api .dot{width:9px;height:9px;border-radius:50%;background:var(--accent2);border:2px solid var(--ink)}.format{display:block;margin:0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#f1efe8;color:#252824;overflow-wrap:anywhere;font:650 .78rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.format+.format{margin-top:8px}.api-note{display:grid;grid-template-columns:25px 1fr;gap:8px;margin:13px 0 0!important;font-size:.84rem}.api-note b{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--ink);border-radius:50%;background:var(--accent2);color:#171916}.sources{padding:22px 0 calc(30px + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--muted);font-size:.76rem}.sources p{margin:0 0 8px}.sources a{color:inherit}.noscript{margin:20px;padding:16px;border:2px solid #8a2d25;background:#ffe5df;border-radius:14px}
+    @media(min-width:680px){.guide-body{display:grid;grid-template-columns:minmax(260px,.9fr) 1.1fr;align-items:center}.art{padding:14px}.grid{grid-template-columns:1fr 1fr}.grid .guide-body{display:block}.grid .art svg{max-height:330px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.copy:active{transform:none}}
+    @media(prefers-color-scheme:dark){:root{--paper:#191b18;--ink:#f2f0e9;--muted:#afb4aa;--line:#474b43;--card:#232620;--accent:#8ddab9;--accent2:#bed950;--warn:#463b1c;--shadow:none}.code,.format{background:#171916;color:#f2f0e9}.copy{background:#f2f0e9;color:#171916;border-color:#f2f0e9}.art{background:linear-gradient(135deg,#2a2e28,#20231f)}.pill{background:rgba(255,255,255,.04)}.important{color:var(--ink)!important;background:linear-gradient(transparent 55%,#55631f 55%)}.validity{background:#3c4038}.validity.good{background:#1d4b31;color:#a8e7c2}.validity.bad{background:#542922;color:#ffc0b6}}
+  </style>
+</head>
+<body>
+  <noscript><div class="noscript">JavaScript is needed to read the bookmarklet from this page's address.</div></noscript>
+  <main>
+    <header class="mast wrap">
+      <h1>Turn this link into a bookmarklet.</h1>
+      <p class="lead">First, bookmark this page. Then edit the bookmark you just saved and replace its web address with the bookmarklet code. Follow the steps for your browser below.</p>
+      <div class="notice" id="desktopNotice">This helper is designed for a phone. Open the same link in your mobile browser to follow the matching controls.</div>
+    </header>
+
+    <section class="detected wrap" aria-labelledby="detectedHeading">
+      <div class="section-head"><h2 id="detectedHeading">Steps for your browser</h2><span class="pill" id="detectedName">Detecting…</span></div>
+      <div id="currentGuide"></div>
+    </section>
+
+    <section class="payload wrap" aria-labelledby="codeHeading">
+      <div class="payload-head"><h2 id="codeHeading">Bookmarklet code</h2><span class="validity" id="validity">Checking…</span></div>
+      <div class="title-row"><strong>Bookmark title:</strong><span class="title-value" id="bookmarkTitle">Bookmarklet</span></div>
+      <textarea class="code" id="code" readonly spellcheck="false" aria-label="Bookmarklet code"></textarea>
+      <button class="copy" id="copy" type="button">Copy code</button>
+    </section>
+
+    <section class="all wrap" aria-labelledby="allHeading">
+      <details>
+        <summary id="allHeading">Using a different mobile browser?</summary>
+        <div class="grid" id="allGuides"></div>
+      </details>
+    </section>
+
+    <section class="api wrap" aria-labelledby="apiHeading">
+      <div class="api-card">
+        <p class="eyebrow"><span class="dot"></span> For bookmarklet creators</p>
+        <h2 id="apiHeading">Share a mobile-ready link</h2>
+        <p>Append the complete bookmarklet after a <b>#</b>. This helper reads the fragment locally and walks the recipient through saving it.</p>
+        <code class="format">https://void.awwtools.com/#javascript:YOUR_CODE_HERE</code>
+        <code class="format">https://void.awwtools.com/?title=My%20Tool#javascript:YOUR_CODE_HERE</code>
+        <p class="api-note"><b>1</b><span>Start the fragment with <strong>javascript:</strong> and URL-encode the bookmarklet when building the link programmatically.</span></p>
+        <p class="api-note"><b>2</b><span>The optional <strong>title</strong> query parameter suggests the bookmark name. Keep it short so users can find it from their address bar.</span></p>
+      </div>
+    </section>
+  </main>
+  <footer class="sources">
+    <div class="wrap">
+      <p><b>UI reference:</b> browser labels can move slightly between app versions.</p>
+      <p>Checked against <a href="https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios">Apple</a>, <a href="https://support.google.com/chrome/answer/188842">Google Chrome</a>, <a href="https://support.mozilla.org/en-US/kb/add-delete-and-view-bookmarked-webpages-firefox-android">Mozilla Android</a>, <a href="https://support.mozilla.org/en-US/kb/how-add-remove-edit-and-move-bookmarks-firefox-ios">Mozilla iPhone</a>, <a href="https://www.samsung.com/us/support/answer/ANS10012958/">Samsung</a>, and <a href="https://support.microsoft.com/en-gb/microsoft-edge/microsoft-edge-for-mobile-faqs-29296eab-b76f-4a87-ac9c-9835da53465d">Microsoft</a> help.</p>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const escapeHTML = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const readFragment = () => {
+      const raw = location.hash.slice(1);
+      try { return decodeURIComponent(raw); } catch (_) { return raw; }
+    };
+    const params = new URLSearchParams(location.search);
+    const suggestedTitle = (params.get('title') || 'Bookmarklet').trim().slice(0, 80) || 'Bookmarklet';
+    const code = readFragment();
+    const valid = /^javascript:/i.test(code);
+    $('bookmarkTitle').textContent = suggestedTitle;
+    $('code').value = code || 'No bookmarklet found. This link needs #javascript:… at the end.';
+    $('copy').disabled = !valid;
+    $('validity').textContent = valid ? 'Ready to copy' : 'Code missing';
+    $('validity').className = 'validity ' + (valid ? 'good' : 'bad');
+    $('copy').addEventListener('click', async () => {
+      if (!valid) return;
+      try { await navigator.clipboard.writeText(code); }
+      catch (_) { $('code').focus(); $('code').select(); document.execCommand('copy'); }
+      $('copy').textContent = 'Copied ✓';
+      setTimeout(() => $('copy').textContent = 'Copy code', 1600);
+    });
+
+    const defs = {
+      safari:{name:'Safari on iPhone',kind:'safari',accent:'#1677ff',add:'More  •••  →  Add Bookmark to',edit:'Bookmarks  →  hold bookmark  →  Edit',run:'Open Bookmarks and tap the saved bookmark.'},
+      'chrome-android':{name:'Chrome on Android',kind:'chrome',accent:'#4285f4',add:'More  ⋮  →  Add to bookmarks  ★',edit:'More  ⋮  →  Bookmarks  →  ⋮  →  Edit',run:'Type its title in the address bar, then choose the bookmark result.'},
+      'chrome-ios':{name:'Chrome on iPhone',kind:'chrome',accent:'#4285f4',add:'More  •••  →  Add to Bookmarks',edit:'More  •••  →  Bookmarks  →  hold  →  Edit',run:'Type its title in the address bar, then choose the bookmark result.'},
+      samsung:{name:'Samsung Internet',kind:'samsung',accent:'#6f57d9',add:'Tap the star beside the address bar',edit:'Bookmark list  ★  →  ⋮  →  Edit  →  select',run:'Open the bookmark list and tap the saved bookmark.'},
+      'firefox-android':{name:'Firefox on Android',kind:'firefox',accent:'#8c3bda',add:'Menu  ⋮  →  Add beside Bookmarks',edit:'Menu  ⋮  →  Bookmarks  →  ⋮  →  Edit',run:'Type its title in the address bar and choose the bookmark result.'},
+      'firefox-ios':{name:'Firefox on iPhone',kind:'firefox',accent:'#8c3bda',add:'Menu  ☰  →  star  ★',edit:'Menu  →  Bookmarks  →  Edit Bookmark',run:'Open Bookmarks and tap the saved bookmark.'},
+      edge:{name:'Microsoft Edge mobile',kind:'edge',accent:'#0b9d8a',add:'Menu  •••  →  Add to favorites',edit:'Menu  →  Favorites  →  Mobile favorites  →  Edit',run:'Type its title in the address bar and choose the favorite result.'},
+      brave:{name:'Brave mobile',kind:'brave',accent:'#ee5a2b',add:'Menu  ⋮  →  Add bookmark  ★',edit:'Menu  →  Bookmarks  →  hold or ⋮  →  Edit',run:'Type its title in the address bar and choose the bookmark result.'},
+      opera:{name:'Opera mobile',kind:'opera',accent:'#e52848',add:'Menu  O  →  star / Add to bookmarks',edit:'Menu  →  Bookmarks  →  ⋮  →  Edit',run:'Type its title in the address bar and choose the bookmark result.'}
+    };
+
+    const icon = kind => {
+      const common='viewBox="0 0 44 44" role="img" aria-hidden="true" class="browser-icon"';
+      if(kind==='safari')return `<svg ${common}><circle cx="22" cy="22" r="19" fill="#fff" stroke="#1683e8" stroke-width="3"/><circle cx="22" cy="22" r="13" fill="none" stroke="#cfd8df"/><path d="M26 17l-2.5 7-6.5 3 2.5-7z" fill="#ee4055" stroke="#17202a" stroke-width="1"/></svg>`;
+      if(kind==='chrome')return `<svg ${common}><path d="M22 22L39 22A17 17 0 0 0 13 7z" fill="#e84b3c"/><path d="M22 22l-9 15A17 17 0 0 0 39 22z" fill="#f4c33d"/><path d="M22 22L13 7A17 17 0 0 0 13 37z" fill="#42a85b"/><circle cx="22" cy="22" r="7" fill="#fff" stroke="#4285f4" stroke-width="4"/></svg>`;
+      if(kind==='firefox')return `<svg ${common}><defs><linearGradient id="ff" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb22d"/><stop offset=".48" stop-color="#f14a2b"/><stop offset="1" stop-color="#7138d0"/></linearGradient></defs><path d="M34 10c-5-7-13-7-18-3 4 0 6 2 7 4-8-2-15 4-15 12 0 9 8 16 17 15 9-1 14-8 12-17-1 7-7 11-13 10-5-1-7-6-5-10 2-3 7-4 10-1 4-4 6-7 5-10z" fill="url(#ff)"/></svg>`;
+      if(kind==='samsung')return `<svg ${common}><circle cx="22" cy="22" r="16" fill="#6d58d9"/><ellipse cx="22" cy="22" rx="20" ry="8" fill="none" stroke="#9f8cff" stroke-width="4" transform="rotate(-20 22 22)"/><circle cx="22" cy="22" r="5" fill="#fff"/></svg>`;
+      if(kind==='edge')return `<svg ${common}><defs><linearGradient id="ed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#12b8bd"/><stop offset="1" stop-color="#176ee8"/></linearGradient></defs><path d="M39 25c0-11-7-19-18-19C10 6 4 14 4 23c3-5 8-8 14-8 8 0 11 5 11 9-4-3-14-4-19 1 1 9 9 14 18 12 6-1 10-5 11-12z" fill="url(#ed)"/><path d="M10 25c5-5 15-4 19-1-2 5-7 7-12 7-3 0-6-2-7-6z" fill="#0a9b79"/></svg>`;
+      if(kind==='brave')return `<svg ${common}><path d="M22 3l15 7-2 20-13 11L9 30 7 10z" fill="#ef642f"/><path d="M15 14l7-4 7 4 3 10-10 10-10-10z" fill="#fff3dc"/><path d="M16 20l4 2 2-5 2 5 4-2-2 8h-8z" fill="#ef642f"/></svg>`;
+      return `<svg ${common}><ellipse cx="22" cy="22" rx="12" ry="18" fill="none" stroke="#ea294c" stroke-width="7"/><ellipse cx="22" cy="22" rx="6" ry="13" fill="none" stroke="#a20e35" stroke-width="2"/></svg>`;
+    };
+
+    const illustration = d => {
+      const bottom = /iPhone|Edge|Opera/i.test(d.name);
+      const barY = bottom ? 338 : 28, menuY = bottom ? 370 : 60;
+      return `<svg viewBox="0 0 330 430" role="img" aria-label="Illustration of the bookmark and edit controls in ${escapeHTML(d.name)}">
+        <rect x="31" y="9" width="268" height="412" rx="31" fill="#fdfcf8" stroke="#20231f" stroke-width="3"/>
+        <rect x="42" y="20" width="246" height="390" rx="22" fill="#fff" stroke="#cbc8bd"/>
+        <circle cx="165" cy="28" r="3" fill="#20231f"/><text x="56" y="83" font-family="system-ui" font-size="13" font-weight="800" fill="#20231f">void.awwtools.com</text>
+        <rect x="56" y="101" width="218" height="91" rx="13" fill="#f1efe8"/><text x="70" y="128" font-family="system-ui" font-size="12" font-weight="800" fill="#20231f">1  Bookmark this page</text><text x="70" y="151" font-family="system-ui" font-size="9.5" fill="#5d625a">${escapeHTML(d.add)}</text><path d="M71 166h105" stroke="#a7aaa2" stroke-width="5" stroke-linecap="round"/>
+        <path d="M166 194v28" stroke="${d.accent}" stroke-width="3"/><path d="M159 215l7 8 7-8" fill="none" stroke="${d.accent}" stroke-width="3"/>
+        <rect x="56" y="226" width="218" height="88" rx="13" fill="#f1efe8"/><text x="70" y="252" font-family="system-ui" font-size="12" font-weight="800" fill="#20231f">2  Edit the saved bookmark</text><text x="70" y="274" font-family="system-ui" font-size="9.5" fill="#5d625a">Name</text><rect x="105" y="262" width="146" height="17" rx="4" fill="#fff" stroke="#b9b7ad"/><text x="112" y="274" font-family="system-ui" font-size="8" fill="#20231f">${escapeHTML(suggestedTitle)}</text><text x="70" y="298" font-family="system-ui" font-size="9.5" fill="#5d625a">URL</text><rect x="105" y="285" width="146" height="18" rx="4" fill="#e9f59d" stroke="#20231f"/><text x="112" y="297" font-family="monospace" font-size="7.2" font-weight="700" fill="#20231f">javascript:…</text>
+        <rect x="57" y="${barY}" width="216" height="38" rx="19" fill="#eceae3" stroke="#c4c1b8"/><circle cx="77" cy="${barY+19}" r="7" fill="${d.accent}"/><path d="M92 ${barY+19}h124" stroke="#aaa99f" stroke-width="5" stroke-linecap="round"/><circle cx="252" cy="${barY+19}" r="3" fill="#20231f"/>
+        <path d="M252 ${menuY}v${bottom?-10:10}" stroke="${d.accent}" stroke-width="2.5"/><circle cx="252" cy="${menuY}" r="18" fill="none" stroke="${d.accent}" stroke-width="3"/><text x="246" y="${menuY+5}" font-family="system-ui" font-size="15" font-weight="900" fill="${d.accent}">1</text>
+        <text x="165" y="397" text-anchor="middle" font-family="system-ui" font-size="9" fill="#72766f">Controls may move between app versions</text>
+      </svg>`;
+    };
+
+    const guide = d => `<article class="guide"><div class="guide-top">${icon(d.kind)}<div><h3>${escapeHTML(d.name)}</h3><p>Save → edit URL → run</p></div></div><div class="guide-body"><div class="art">${illustration(d)}</div><ol class="steps"><li><div><strong>Bookmark this page</strong><span>${escapeHTML(d.add)}. Set the title to <b>${escapeHTML(suggestedTitle)}</b> and save.</span></div></li><li><div><strong>Find the saved bookmark</strong><span>${escapeHTML(d.edit)}.</span></div></li><li><div><strong>Replace its entire URL</strong><span>Select all in the URL/address field. Delete it, then paste <span class="important">only the code that starts with javascript:</span>. Save.</span></div></li><li><div><strong>Run it on the page you need</strong><span>${escapeHTML(d.run)}</span></div></li></ol></div></article>`;
+
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPod/.test(ua), android = /Android/.test(ua), mobile = ios || /Android.*Mobile/.test(ua);
+    let key = /SamsungBrowser/.test(ua) ? 'samsung' : /EdgA|EdgiOS/.test(ua) ? 'edge' : /FxiOS/.test(ua) ? 'firefox-ios' : /Firefox/.test(ua) ? 'firefox-android' : /OPiOS|OPR\//.test(ua) ? 'opera' : /CriOS/.test(ua) ? 'chrome-ios' : /Chrome/.test(ua) ? 'chrome-android' : ios ? 'safari' : android ? 'chrome-android' : 'safari';
+    const renderCurrent = k => { key=k; $('detectedName').textContent=defs[k].name; $('currentGuide').innerHTML=guide(defs[k]); };
+    renderCurrent(key);
+    $('desktopNotice').classList.toggle('show', !mobile);
+    $('allGuides').innerHTML = Object.values(defs).map(guide).join('');
+    if (navigator.brave && typeof navigator.brave.isBrave === 'function') navigator.brave.isBrave().then(is => { if(is) renderCurrent('brave'); }).catch(()=>{});
+  })();
+  </script>
+</body>
+</html>
