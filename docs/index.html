@@ -3,11 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Mobile Bookmarklet Share</title>
+  <meta name="description" content="Create and share JavaScript bookmarklets from your phone.">
+  <link rel="canonical" href="https://void.awwtools.com/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mobile Bookmarklet Share">
+  <meta property="og:title" content="Mobile Bookmarklet Share">
+  <meta property="og:description" content="Create and share JavaScript bookmarklets from your phone.">
+  <meta property="og:url" content="https://void.awwtools.com/">
+  <meta property="og:image" content="https://void.awwtools.com/social-card.jpg">
+  <meta property="og:image:secure_url" content="https://void.awwtools.com/social-card.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mobile Bookmarklet Share, an app for creating and sharing bookmarklets.">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mobile Bookmarklet Share">
+  <meta name="twitter:description" content="Create and share JavaScript bookmarklets from your phone.">
+  <meta name="twitter:image" content="https://void.awwtools.com/social-card.jpg">
+  <meta name="twitter:image:alt" content="Mobile Bookmarklet Share, an app for creating and sharing bookmarklets.">
+
   <meta name="theme-color" content="#fbfaf6">
   <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
-  <title>Add this bookmarklet</title>
   <style>
     :root{
       --paper:#fbfaf6;--card:#fffefa;--ink:#17201f;--muted:#626b69;
@@ -91,9 +113,13 @@
     .share-url{min-height:96px;resize:vertical;padding:12px;font:600 .72rem/1.5 var(--mono);overflow-wrap:anywhere}
     .editor-shell{overflow:hidden;border:1px solid #c8c5bc;border-radius:11px;background:#f9f8f4}
     .editor-shell .builder-code{border:0;border-radius:0;background:transparent;outline-offset:-2px}
-    .mobile-keys{display:none;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;padding:7px;border-top:1px solid var(--line);background:#eeeee8}
+    .mobile-keys{display:none;padding:7px;border-top:1px solid var(--line);background:#eeeee8}
+    .nav-keys,.syntax-keys{display:grid;gap:6px}
+    .nav-keys{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .syntax-keys{grid-template-columns:repeat(8,minmax(0,1fr));margin-top:6px}
     .key-button{position:relative;width:100%;min-width:0;min-height:42px;padding:6px 7px;border:1px solid #c6c6be;border-radius:8px;background:#fff;color:var(--ink);font:750 .84rem/1 var(--mono)}
     .key-button.arrow-key{font-family:Arial,sans-serif;font-size:1.18rem;font-weight:900}
+    .key-button.word-key{padding-inline:3px;font-family:var(--sans);font-size:.69rem;font-weight:850}
     .key-button.has-variants:after{content:"";position:absolute;right:4px;bottom:4px;border-left:4px solid transparent;border-top:4px solid transparent;border-right:4px solid var(--teal);opacity:.8}
     .key-button:active{background:var(--teal-soft);border-color:var(--teal)}
     .variant-menu{position:fixed;z-index:30;display:flex;gap:6px;padding:6px;border:1px solid #aeb8b4;border-radius:10px;background:#fff;box-shadow:0 7px 24px rgba(20,31,29,.2)}
@@ -101,6 +127,8 @@
     .variant-button{min-width:48px;min-height:42px;padding:7px 10px;border:1px solid #c6c6be;border-radius:7px;background:#fff;color:var(--ink);font:800 .86rem/1 var(--mono)}
     .variant-button:focus,.variant-button:active{outline:2px solid var(--teal);outline-offset:1px;background:var(--teal-soft)}
     .builder-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+    .editor-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+    .editor-actions>button{flex:0 0 auto}
     .action{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 14px;border:1px solid var(--teal);border-radius:8px;background:var(--teal);color:#fff;font-weight:800}
     .action.secondary{background:#fff;color:var(--teal)}
     .action:disabled{border-color:#a8afac;background:#a8afac;color:#fff}
@@ -109,11 +137,23 @@
     .validation:before{content:"";flex:0 0 9px;width:9px;height:9px;margin-top:3px;border-radius:50%;background:#969d9a}
     .validation.ok{background:#e5f2ed;color:#245f52}.validation.ok:before{background:#26836e}
     .validation.error{background:#fff0ed;color:#7d2d25}.validation.error:before{background:var(--danger)}
-    .validation.testing:before{background:#c98928}
     .share-preview{padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--soft)}
     .share-preview .field-label{margin-bottom:8px}
     .native-share[hidden]{display:none}
-    .runner{position:absolute;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+    .snippet-backdrop{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(19,28,27,.54);overscroll-behavior:contain}
+    .snippet-backdrop[hidden]{display:none}
+    .snippet-dialog{display:flex;flex-direction:column;width:min(680px,100%);max-height:min(90vh,820px);max-height:min(90dvh,820px);overflow:hidden;border:1px solid #bdbab1;border-radius:17px;background:var(--paper);box-shadow:0 22px 70px rgba(13,22,20,.28)}
+    .snippet-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+    .snippet-header h2{font-size:1.55rem}
+    .modal-close{flex:0 0 auto;width:44px;height:44px;border:1px solid #c4c5be;border-radius:50%;background:#fff;color:var(--ink);font:700 1.45rem/1 var(--sans)}
+    .snippet-list{overflow-y:auto;overscroll-behavior:contain;padding:14px;scrollbar-gutter:stable}
+    .snippet-card{padding:14px;border:1px solid #cfcbc1;border-radius:12px;background:var(--card)}
+    .snippet-card+.snippet-card{margin-top:12px}
+    .snippet-id{display:inline-block;margin-bottom:5px;color:var(--coral);font-size:.7rem;font-weight:900;letter-spacing:.12em}
+    .snippet-card h3{margin:0 0 5px;font:400 1.18rem/1.2 var(--serif)}
+    .snippet-card p{margin:0 0 10px;color:var(--muted);font-size:.82rem;line-height:1.45}
+    .snippet-code{display:block;margin:0 0 11px;padding:11px;overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#f3f2ed;color:var(--ink);font:600 .72rem/1.5 var(--mono);white-space:pre;tab-size:2}
+    .insert-snippet{min-height:42px;padding:8px 13px;border:1px solid var(--teal);border-radius:8px;background:#fff;color:var(--teal);font-weight:850}
     footer{padding:10px 0 calc(25px + env(safe-area-inset-bottom));color:#7c8380;font-size:.72rem}
     footer p{margin:0}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -131,10 +171,12 @@
       .builder-wide{grid-column:auto}
       .makers-body{padding:14px}
     }
-    @media (pointer:coarse) and (max-width:820px){.mobile-keys{display:grid}}
-    @media(max-width:820px){html.mobile-preview .mobile-keys{display:grid}}
-    @media(max-width:620px){.mobile-keys{grid-template-columns:repeat(5,minmax(0,1fr))}}
-    @media(max-width:480px){.mobile-keys{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media (pointer:coarse) and (max-width:820px){.mobile-keys{display:block}}
+    @media(max-width:820px){html.mobile-preview .mobile-keys{display:block}}
+    @media(max-width:620px){.syntax-keys{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:480px){
+      .nav-keys{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
     @media(max-width:380px){
       .section-head{display:block}.browser-choice{margin-top:10px}.browser-choice select{max-width:100%;width:100%}
     }
@@ -195,34 +237,41 @@
               <div class="editor-shell">
                 <textarea class="builder-code" id="shareCode" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="codeValidation"></textarea>
                 <div class="mobile-keys" aria-label="Mobile code editing keys">
-                  <button class="key-button arrow-key" type="button" data-move="left" aria-label="Move cursor left">⬅︎</button>
-                  <button class="key-button arrow-key" type="button" data-move="up" aria-label="Move cursor up">⬆︎</button>
-                  <button class="key-button arrow-key" type="button" data-move="down" aria-label="Move cursor down">⬇︎</button>
-                  <button class="key-button arrow-key" type="button" data-move="right" aria-label="Move cursor right">➡︎</button>
-                  <button class="key-button" type="button" data-pair="()" aria-label="Insert parentheses">()</button>
-                  <button class="key-button" type="button" data-pair="{}" aria-label="Insert braces">{}</button>
-                  <button class="key-button" type="button" data-pair="[]" aria-label="Insert brackets">[]</button>
-                  <button class="key-button" type="button" data-pair="''" aria-label="Insert single quotes">''</button>
-                  <button class="key-button" type="button" data-pair="&quot;&quot;" aria-label="Insert double quotes">&quot;&quot;</button>
-                  <button class="key-button has-variants" type="button" data-pair="``" data-variants="${}" aria-haspopup="menu" aria-label="Insert template literal quotes. Hold for template interpolation">`</button>
-                  <button class="key-button has-variants" type="button" data-insert="." data-variants="...|?." aria-haspopup="menu" aria-label="Insert period. Hold for spread or optional chaining">.</button>
-                  <button class="key-button" type="button" data-insert="," aria-label="Insert comma">,</button>
-                  <button class="key-button has-variants" type="button" data-insert="=" data-variants="==|===" aria-haspopup="menu" aria-label="Insert equals. Hold for equality operators">=</button>
-                  <button class="key-button" type="button" data-insert=":" aria-label="Insert colon">:</button>
-                  <button class="key-button has-variants" type="button" data-insert="/" data-variants="//|/* */" aria-haspopup="menu" aria-label="Insert slash. Hold for comments">/</button>
-                  <button class="key-button has-variants" type="button" data-insert="?" data-variants="??|?." aria-haspopup="menu" aria-label="Insert question mark. Hold for nullish coalescing or optional chaining">?</button>
-                  <button class="key-button has-variants" type="button" data-insert="!" data-variants="!=|!==" aria-haspopup="menu" aria-label="Insert exclamation mark. Hold for inequality operators">!</button>
-                  <button class="key-button" type="button" data-insert="  " aria-label="Insert two spaces">Tab</button>
-                  <button class="key-button" type="button" data-insert=";" aria-label="Insert semicolon">;</button>
-                  <button class="key-button" type="button" data-insert=" =&gt; " aria-label="Insert arrow function symbol">=&gt;</button>
+                  <div class="nav-keys" aria-label="Cursor navigation">
+                    <button class="key-button word-key" type="button" data-move="home" aria-label="Move cursor to beginning of line">Home</button>
+                    <button class="key-button arrow-key" type="button" data-move="left" aria-label="Move cursor left">⬅︎</button>
+                    <button class="key-button arrow-key" type="button" data-move="up" aria-label="Move cursor up">⬆︎</button>
+                    <button class="key-button arrow-key" type="button" data-move="down" aria-label="Move cursor down">⬇︎</button>
+                    <button class="key-button arrow-key" type="button" data-move="right" aria-label="Move cursor right">➡︎</button>
+                    <button class="key-button word-key" type="button" data-move="end" aria-label="Move cursor to end of line">End</button>
+                  </div>
+                  <div class="syntax-keys" aria-label="JavaScript symbols">
+                    <button class="key-button" type="button" data-pair="()" aria-label="Insert parentheses">()</button>
+                    <button class="key-button" type="button" data-pair="{}" aria-label="Insert braces">{}</button>
+                    <button class="key-button" type="button" data-pair="[]" aria-label="Insert brackets">[]</button>
+                    <button class="key-button" type="button" data-pair="''" aria-label="Insert single quotes">''</button>
+                    <button class="key-button" type="button" data-pair="&quot;&quot;" aria-label="Insert double quotes">&quot;&quot;</button>
+                    <button class="key-button has-variants" type="button" data-pair="``" data-variants="${}" aria-haspopup="menu" aria-label="Insert template literal quotes. Hold for template interpolation">`</button>
+                    <button class="key-button has-variants" type="button" data-insert="." data-variants="...|?." aria-haspopup="menu" aria-label="Insert period. Hold for spread or optional chaining">.</button>
+                    <button class="key-button" type="button" data-insert="," aria-label="Insert comma">,</button>
+                    <button class="key-button has-variants" type="button" data-insert="=" data-variants="==|===" aria-haspopup="menu" aria-label="Insert equals. Hold for equality operators">=</button>
+                    <button class="key-button" type="button" data-insert=":" aria-label="Insert colon">:</button>
+                    <button class="key-button has-variants" type="button" data-insert="/" data-variants="//|/* */" aria-haspopup="menu" aria-label="Insert slash. Hold for comments">/</button>
+                    <button class="key-button has-variants" type="button" data-insert="?" data-variants="??|?." aria-haspopup="menu" aria-label="Insert question mark. Hold for nullish coalescing or optional chaining">?</button>
+                    <button class="key-button has-variants" type="button" data-insert="!" data-variants="!=|!==" aria-haspopup="menu" aria-label="Insert exclamation mark. Hold for inequality operators">!</button>
+                    <button class="key-button" type="button" data-insert="  " aria-label="Insert two spaces">Tab</button>
+                    <button class="key-button" type="button" data-insert=";" aria-label="Insert semicolon">;</button>
+                    <button class="key-button" type="button" data-insert=" =&gt; " aria-label="Insert arrow function symbol">=&gt;</button>
+                  </div>
                 </div>
               </div>
               <div class="validation" id="codeValidation" role="status" aria-live="polite"><span id="validationMessage">Start the code with javascript:.</span></div>
-              <div class="builder-actions">
+              <div class="editor-actions">
                 <button class="action secondary" id="builderCopyCode" type="button">Copy code</button>
-                <button class="action secondary" id="testCode" type="button">Test in sandbox</button>
+                <button class="action secondary" id="formatCode" type="button">Format code</button>
+                <button class="action secondary" id="openSnippets" type="button">Snippets</button>
               </div>
-              <span class="field-help">Syntax is checked while you type. The sandbox catches runtime errors in a blank page; code that depends on a specific website may still need testing there.</span>
+              <span class="field-help">Syntax is checked while you type. Formatting keeps the bookmarklet prefix and validates the finished result.</span>
             </div>
 
             <label>
@@ -258,13 +307,21 @@
               <span class="field-help">The bookmarklet stays after the #. This helper reads it locally and does not send it to a server.</span>
             </div>
           </div>
-          <iframe class="runner" id="codeRunner" sandbox="allow-scripts" title="Bookmarklet test sandbox"></iframe>
         </div>
       </details>
     </main>
     <footer class="wrap"><p>Browser labels can move slightly between app versions.</p></footer>
   </div>
   <div class="variant-menu" id="keyVariants" role="menu" aria-label="Key variants" hidden></div>
+  <div class="snippet-backdrop" id="snippetModal" hidden>
+    <section class="snippet-dialog" role="dialog" aria-modal="true" aria-labelledby="snippetTitle" tabindex="-1">
+      <header class="snippet-header">
+        <h2 id="snippetTitle">JavaScript snippets</h2>
+        <button class="modal-close" id="closeSnippets" type="button" aria-label="Close snippets">×</button>
+      </header>
+      <div class="snippet-list" id="snippetList"></div>
+    </section>
+  </div>
 
   <script>
   (() => {
@@ -518,26 +575,375 @@
     const shareUrl = $('shareUrl');
     const validation = $('codeValidation');
     const validationMessage = $('validationMessage');
-    const testButton = $('testCode');
     const copyUrlButton = $('copyShareUrl');
     const nativeShareButton = $('nativeShare');
-    const runner = $('codeRunner');
     const mobileKeys = document.querySelector('.mobile-keys');
     const variantMenu = $('keyVariants');
+    const formatButton = $('formatCode');
+    const snippetsButton = $('openSnippets');
+    const snippetModal = $('snippetModal');
+    const snippetDialog = snippetModal.querySelector('.snippet-dialog');
+    const snippetList = $('snippetList');
+    const closeSnippetsButton = $('closeSnippets');
     let syntaxTimer = 0;
     let syntaxIsValid = false;
-    let activeTest = '';
-    let testTimeout = 0;
     let holdTimer = 0;
     let variantOwner = null;
     let variantSelection = {start:0, end:0};
+    let savedSnippetSelection = {start:0, end:0};
+    let modalPageScroll = 0;
+    let editorTransactions = [];
+    let editorRedos = [];
+    let applyingEditorTransaction = false;
 
     builderCode.value = valid ? code : 'javascript:(() => {\n  \n})();';
     builderTitle.value = params.get('title') || '';
     builderBrowser.value = requested || '';
     nativeShareButton.hidden = typeof navigator.share !== 'function';
 
-    const bookmarkletBody = source => source.replace(/^javascript:/i, '');
+    const bookmarkletBody = source => source.replace(/^javascript:/i, '').replace(/^\s*\n?/, '');
+    const tokenizeJavaScript = source => {
+      const tokens = [];
+      const operators = ['===','!==','>>>','**=','&&=','||=','??=','=>','==','!=','<=','>=','++','--','&&','||','??','?.','**','+=','-=','*=','/=','%=','<<','>>','&=','|=','^=','...','>>>'];
+      const expressionStarters = new Set(['(','[','{',',',';',':','=','==','===','!=','!==','!','&&','||','??','?','=>','return','throw','case','delete','void','typeof','instanceof','in','of']);
+      let index = 0;
+      let line = 1;
+      let column = 1;
+      const advance = value => {
+        for (const character of value) {
+          if (character === '\n') { line += 1; column = 1; }
+          else column += 1;
+        }
+        index += value.length;
+      };
+      const push = (type, value, tokenLine = line, tokenColumn = column) => {
+        tokens.push({type,value,line:tokenLine,column:tokenColumn});
+        advance(value);
+      };
+      const previousSignificant = () => tokens.at(-1);
+      while (index < source.length) {
+        const startLine = line;
+        const startColumn = column;
+        const character = source[index];
+        if (/\s/.test(character)) {
+          let end = index + 1;
+          while (end < source.length && /\s/.test(source[end])) end += 1;
+          advance(source.slice(index,end));
+          continue;
+        }
+        if (character === '/' && source[index + 1] === '/') {
+          let end = index + 2;
+          while (end < source.length && source[end] !== '\n') end += 1;
+          push('line-comment',source.slice(index,end),startLine,startColumn);
+          continue;
+        }
+        if (character === '/' && source[index + 1] === '*') {
+          const end = source.indexOf('*/',index + 2);
+          if (end < 0) throw new Error(`Unclosed block comment at line ${startLine}, column ${startColumn}.`);
+          push('block-comment',source.slice(index,end + 2),startLine,startColumn);
+          continue;
+        }
+        if (character === '"' || character === "'") {
+          const quote = character;
+          let end = index + 1;
+          while (end < source.length) {
+            const current = source[end];
+            if (current === '\\') { end += 2; continue; }
+            if (current === quote) { end += 1; break; }
+            end += 1;
+          }
+          if (source[end - 1] !== quote) throw new Error(`Unclosed string at line ${startLine}, column ${startColumn}.`);
+          push('string',source.slice(index,end),startLine,startColumn);
+          continue;
+        }
+        if (character === '`') {
+          let end = index + 1;
+          while (end < source.length) {
+            const current = source[end];
+            if (current === '\\') { end += 2; continue; }
+            if (current === '`') { end += 1; break; }
+            end += 1;
+          }
+          if (source[end - 1] !== '`') throw new Error(`Unclosed template literal at line ${startLine}, column ${startColumn}.`);
+          push('template',source.slice(index,end),startLine,startColumn);
+          continue;
+        }
+        const previous = previousSignificant();
+        const canStartRegex = character === '/' && (!previous || expressionStarters.has(previous.value) || previous.type === 'keyword' && expressionStarters.has(previous.value));
+        if (canStartRegex) {
+          let end = index + 1;
+          let escaped = false;
+          let inClass = false;
+          while (end < source.length) {
+            const current = source[end];
+            if (!escaped) {
+              if (current === '[') inClass = true;
+              if (current === ']') inClass = false;
+              if (current === '/' && !inClass) {
+                end += 1;
+                while (/[a-z]/i.test(source[end] || '')) end += 1;
+                break;
+              }
+              if (current === '\n') break;
+            }
+            escaped = !escaped && current === '\\';
+            if (current !== '\\') escaped = false;
+            end += 1;
+          }
+          if (!source.slice(index,end).match(/\/[a-z]*$/i)) throw new Error(`Unclosed regular expression at line ${startLine}, column ${startColumn}.`);
+          push('regex',source.slice(index,end),startLine,startColumn);
+          continue;
+        }
+        if (/[A-Za-z_$]/.test(character)) {
+          let end = index + 1;
+          while (/[A-Za-z0-9_$]/.test(source[end] || '')) end += 1;
+          const value = source.slice(index,end);
+          const keywords = new Set(['async','await','break','case','catch','class','const','continue','debugger','default','delete','do','else','export','extends','finally','for','function','if','import','in','instanceof','let','new','of','return','switch','throw','try','typeof','var','void','while','with','yield']);
+          push(keywords.has(value) ? 'keyword' : 'identifier',value,startLine,startColumn);
+          continue;
+        }
+        if (/[0-9]/.test(character)) {
+          let end = index + 1;
+          while (/[A-Za-z0-9_.]/.test(source[end] || '')) end += 1;
+          push('number',source.slice(index,end),startLine,startColumn);
+          continue;
+        }
+        const operator = operators.find(value => source.startsWith(value,index));
+        if (operator) {
+          push('operator',operator,startLine,startColumn);
+          continue;
+        }
+        push('punctuation',character,startLine,startColumn);
+      }
+      return tokens;
+    };
+    const formatProgram = source => {
+      const tokens = tokenizeJavaScript(source);
+      const lines = [''];
+      let indent = 0;
+      let parenDepth = 0;
+      const indentation = () => '  '.repeat(Math.max(0,indent));
+      const lineText = () => lines[lines.length - 1];
+      const setLine = value => { lines[lines.length - 1] = value; };
+      const write = value => {
+        if (!lineText()) setLine(indentation());
+        setLine(lineText() + value);
+      };
+      const trimRight = () => setLine(lineText().replace(/\s+$/,''));
+      const space = () => { if (lineText() && !/\s$/.test(lineText())) write(' '); };
+      const newline = () => {
+        trimRight();
+        if (lineText().trim() || lines.length === 1) lines.push('');
+      };
+      const controlWords = new Set(['if','for','while','switch','catch','with']);
+      const binaryOperators = new Set(['=','==','===','!=','!==','<','>','<=','>=','+','-','*','/','%','**','&&','||','??','+=','-=','*=','/=','%=','&','|','^','<<','>>','>>>','in','instanceof','of','=>','&=','|=','^=','&&=','||=','??=','**=']);
+      const wordLike = token => token && ['identifier','keyword','number','string','template','regex'].includes(token.type);
+      tokens.forEach((token,tokenIndex) => {
+        const previous = tokens[tokenIndex - 1];
+        const next = tokens[tokenIndex + 1];
+        const value = token.value;
+        if (token.type === 'line-comment') {
+          space();
+          write(value);
+          newline();
+          return;
+        }
+        if (token.type === 'block-comment') {
+          space();
+          write(value);
+          if (next) newline();
+          return;
+        }
+        if (value === '{') {
+          space();
+          write('{');
+          indent += 1;
+          newline();
+          return;
+        }
+        if (value === '}') {
+          indent = Math.max(0,indent - 1);
+          if (lineText().trim()) newline();
+          write('}');
+          if (next && ['else','catch','finally'].includes(next.value)) space();
+          else if (next && ![';',',',')',']'].includes(next.value)) newline();
+          return;
+        }
+        if (value === ';') {
+          trimRight();
+          write(';');
+          if (parenDepth === 0) newline();
+          else space();
+          return;
+        }
+        if (value === ',') {
+          trimRight();
+          write(',');
+          space();
+          return;
+        }
+        if (value === '(') {
+          if (previous && (controlWords.has(previous.value) || ['function','async'].includes(previous.value))) space();
+          write('(');
+          parenDepth += 1;
+          return;
+        }
+        if (value === ')') {
+          trimRight();
+          write(')');
+          parenDepth = Math.max(0,parenDepth - 1);
+          return;
+        }
+        if (value === '[') { write('['); return; }
+        if (value === ']') { trimRight(); write(']'); return; }
+        if (value === '.' || value === '?.') { trimRight(); write(value); return; }
+        if (value === '...') { write(value); return; }
+        if (value === '++' || value === '--') { trimRight(); write(value); return; }
+        if (value === '!' || value === '~') { write(value); return; }
+        if (value === ':') {
+          trimRight();
+          write(':');
+          space();
+          return;
+        }
+        if (value === '?') {
+          space();
+          write('?');
+          space();
+          return;
+        }
+        if (binaryOperators.has(value)) {
+          space();
+          write(value);
+          space();
+          return;
+        }
+        if (wordLike(token)) {
+          if (wordLike(previous) || previous?.value === ')' && token.type !== 'operator') space();
+          write(value);
+          if (['return','throw','new','delete','void','typeof','yield','await','const','let','var','else'].includes(value)) space();
+          return;
+        }
+        write(value);
+      });
+      while (lines.length && !lines.at(-1).trim()) lines.pop();
+      return lines.map(lineValue => lineValue.replace(/\s+$/,'')).join('\n');
+    };
+    const syntaxLocation = (error,source) => {
+      const match = String(error.stack || '').match(/<anonymous>:(\d+):(\d+)/);
+      if (!match) return '';
+      const lineNumber = Math.max(1,Number(match[1]) - 2);
+      const columnNumber = Number(match[2]);
+      const sourceLine = source.split('\n')[lineNumber - 1] || '';
+      return lineNumber <= source.split('\n').length && columnNumber <= sourceLine.length + 5
+        ? ` near line ${lineNumber}, column ${columnNumber}`
+        : '';
+    };
+    const formatBookmarkletSource = source => {
+      const match = source.match(/^\s*(javascript:)/i);
+      if (!match) throw new Error('Start the code with javascript:.');
+      const program = bookmarkletBody(source);
+      try { new Function(program); }
+      catch (error) { throw new Error(`Fix the syntax error${syntaxLocation(error,program)}: ${error.message}`); }
+      const formattedProgram = formatProgram(program);
+      return `${match[1]}${formattedProgram.includes('\n') ? '\n' : ''}${formattedProgram}`;
+    };
+    const snippets = [
+      {
+        id:'A-001',
+        title:'Async bookmarklet wrapper',
+        description:'Wrap code in an asynchronous function so await can be used.',
+        code:`void (async () => {
+  // code
+})();`,
+        firstSelection:'// code',
+        wrapSelection:true
+      },
+      {
+        id:'B-001',
+        title:'Select one element',
+        description:'Find the first page element matching a CSS selector.',
+        code:`const el = document.querySelector('selector');`,
+        firstSelection:'selector'
+      },
+      {
+        id:'C-001',
+        title:'Select all elements',
+        description:'Find every page element matching a CSS selector.',
+        code:`const elements = document.querySelectorAll('selector');`,
+        firstSelection:'selector'
+      },
+      {
+        id:'D-001',
+        title:'Process matching elements',
+        description:'Run the same code for every page element matching a CSS selector.',
+        code:`document.querySelectorAll('selector').forEach((el) => {
+  // code
+});`,
+        firstSelection:'selector'
+      },
+      {
+        id:'E-001',
+        title:'Loop through matching elements',
+        description:'Use a for-of loop when the code may need break, continue, or await.',
+        code:`for (const el of document.querySelectorAll('selector')) {
+  // code
+}`,
+        firstSelection:'selector'
+      },
+      {
+        id:'G-001',
+        title:'Click an element',
+        description:'Find an element with a CSS selector and trigger its click action.',
+        code:`document.querySelector('selector')?.click();`,
+        firstSelection:'selector'
+      },
+      {
+        id:'H-001',
+        title:'Focus an element',
+        description:'Move keyboard focus to an input, button, editor, or other page element.',
+        code:`document.querySelector('selector')?.focus();`,
+        firstSelection:'selector'
+      },
+      {
+        id:'I-001',
+        title:'Read element text',
+        description:'Read and trim the visible text content of a page element.',
+        code:`const text =
+  document.querySelector('selector')?.textContent?.trim() ?? '';`,
+        firstSelection:'selector'
+      },
+      {
+        id:'K-001',
+        title:'Read input value',
+        description:'Read the current value of an input, textarea, or similar form control.',
+        code:`const value = document.querySelector('selector')?.value ?? '';`,
+        firstSelection:'selector'
+      },
+      {
+        id:'M-001',
+        title:'Change element styles',
+        description:'Apply several inline style properties to a selected page element.',
+        code:`const el = document.querySelector('selector');
+
+if (el) {
+  Object.assign(el.style, {
+    background: 'yellow',
+    color: 'black',
+  });
+}`,
+        firstSelection:'selector'
+      },
+      {
+        id:'O-001',
+        title:'Remove matching elements',
+        description:'Remove every page element matching a CSS selector.',
+        code:`document
+  .querySelectorAll('selector')
+  .forEach((el) => el.remove());`,
+        firstSelection:'selector'
+      }
+    ];
     const setValidation = (state, message) => {
       validation.className = `validation ${state || ''}`.trim();
       validationMessage.textContent = message;
@@ -552,7 +958,7 @@
       try {
         new Function(bookmarkletBody(source));
         syntaxIsValid = true;
-        setValidation('ok', 'Syntax looks valid. Use “Test in sandbox” to check for runtime errors.');
+        setValidation('ok', 'Syntax looks valid.');
         return true;
       } catch (error) {
         syntaxIsValid = false;
@@ -576,10 +982,44 @@
       clearTimeout(syntaxTimer);
       syntaxTimer = setTimeout(() => {
         compileBuilderCode();
-        testButton.disabled = !syntaxIsValid;
         copyUrlButton.disabled = !syntaxIsValid;
         nativeShareButton.disabled = !syntaxIsValid;
       }, 350);
+    };
+    const replaceEditorDocument = (nextValue,selectionStart,selectionEnd = selectionStart) => {
+      const before = {
+        value:builderCode.value,
+        start:builderCode.selectionStart,
+        end:builderCode.selectionEnd
+      };
+      const previousLength = builderCode.value.length;
+      builderCode.focus();
+      builderCode.setSelectionRange(0,previousLength);
+      let nativeReplacement = false;
+      applyingEditorTransaction = true;
+      try { nativeReplacement = document.execCommand('insertText',false,nextValue); }
+      catch (_) {}
+      if (!nativeReplacement || builderCode.value !== nextValue) {
+        builderCode.setRangeText(nextValue,0,builderCode.value.length,'end');
+      }
+      builderCode.setSelectionRange(selectionStart,selectionEnd);
+      applyingEditorTransaction = false;
+      if (before.value !== nextValue) {
+        editorTransactions.push({
+          before,
+          after:{value:nextValue,start:selectionStart,end:selectionEnd}
+        });
+        editorRedos = [];
+      }
+      queueValidation();
+    };
+    const restoreEditorSnapshot = snapshot => {
+      applyingEditorTransaction = true;
+      builderCode.value = snapshot.value;
+      builderCode.setSelectionRange(snapshot.start,snapshot.end);
+      applyingEditorTransaction = false;
+      builderCode.focus();
+      queueValidation();
     };
     const replaceEditorSelection = (text, selectionOffset = text.length) => {
       const start = builderCode.selectionStart;
@@ -676,8 +1116,41 @@
       }
       builderCode.focus();
     };
+    const moveToLineBoundary = boundary => {
+      const value = builderCode.value;
+      const position = boundary === 'home' ? builderCode.selectionStart : builderCode.selectionEnd;
+      const next = boundary === 'home'
+        ? value.lastIndexOf('\n',position - 1) + 1
+        : (() => {
+            const lineEnd = value.indexOf('\n',position);
+            return lineEnd < 0 ? value.length : lineEnd;
+          })();
+      builderCode.setSelectionRange(next,next);
+      builderCode.focus();
+    };
 
     builderCode.addEventListener('keydown', event => {
+      const undoShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z';
+      const redoShortcut = (event.ctrlKey || event.metaKey) && (event.key.toLowerCase() === 'y' || event.shiftKey && event.key.toLowerCase() === 'z');
+      if (redoShortcut) {
+        const transaction = editorRedos.at(-1);
+        if (transaction && builderCode.value === transaction.before.value) {
+          event.preventDefault();
+          editorRedos.pop();
+          editorTransactions.push(transaction);
+          restoreEditorSnapshot(transaction.after);
+          return;
+        }
+      } else if (undoShortcut) {
+        const transaction = editorTransactions.at(-1);
+        if (transaction && builderCode.value === transaction.after.value) {
+          event.preventDefault();
+          editorTransactions.pop();
+          editorRedos.push(transaction);
+          restoreEditorSnapshot(transaction.before);
+          return;
+        }
+      }
       const pairs = {'(' : ')', '[' : ']', '{' : '}', '"' : '"', "'" : "'", '`' : '`'};
       const closing = Object.values(pairs);
       const start = builderCode.selectionStart;
@@ -723,7 +1196,10 @@
         insertPair(event.key + pairs[event.key]);
       }
     });
-    builderCode.addEventListener('input', queueValidation);
+    builderCode.addEventListener('input', () => {
+      if (!applyingEditorTransaction) editorRedos = [];
+      queueValidation();
+    });
     builderTitle.addEventListener('input', updateShareUrl);
     builderBrowser.addEventListener('change', updateShareUrl);
     mobileKeys.addEventListener('pointerdown', event => {
@@ -765,6 +1241,7 @@
         builderCode.focus();
       }
       if (button.dataset.move === 'up' || button.dataset.move === 'down') moveVertically(button.dataset.move === 'up' ? -1 : 1);
+      if (button.dataset.move === 'home' || button.dataset.move === 'end') moveToLineBoundary(button.dataset.move);
     });
     variantMenu.addEventListener('click', event => {
       const option = event.target.closest('button[data-value]');
@@ -787,6 +1264,159 @@
     addEventListener('scroll', positionVariantMenu, true);
     addEventListener('resize', closeVariantMenu);
 
+    const renderSnippets = () => {
+      snippetList.replaceChildren();
+      snippets.forEach(snippet => {
+        const card = document.createElement('article');
+        card.className = 'snippet-card';
+        const identifier = document.createElement('span');
+        identifier.className = 'snippet-id';
+        identifier.textContent = snippet.id;
+        const heading = document.createElement('h3');
+        heading.textContent = snippet.title;
+        const description = document.createElement('p');
+        description.textContent = snippet.description;
+        const preview = document.createElement('code');
+        preview.className = 'snippet-code';
+        preview.textContent = snippet.code;
+        const insert = document.createElement('button');
+        insert.type = 'button';
+        insert.className = 'insert-snippet';
+        insert.dataset.snippetId = snippet.id;
+        insert.textContent = `Insert ${snippet.id}`;
+        card.append(identifier,heading,description,preview,insert);
+        snippetList.append(card);
+      });
+    };
+    const unlockModalPage = () => {
+      document.body.style.position = '';
+      document.body.style.top = '';
+      document.body.style.width = '';
+      const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = 'auto';
+      scrollTo(0,modalPageScroll);
+      document.documentElement.style.scrollBehavior = previousScrollBehavior;
+    };
+    const closeSnippetModal = (returnFocus = true) => {
+      if (snippetModal.hidden) return;
+      snippetModal.hidden = true;
+      unlockModalPage();
+      if (returnFocus) snippetsButton.focus({preventScroll:true});
+    };
+    const openSnippetModal = () => {
+      savedSnippetSelection = {start:builderCode.selectionStart,end:builderCode.selectionEnd};
+      renderSnippets();
+      modalPageScroll = scrollY;
+      document.body.style.position = 'fixed';
+      document.body.style.top = `${-modalPageScroll}px`;
+      document.body.style.width = '100%';
+      snippetModal.hidden = false;
+      snippetDialog.focus({preventScroll:true});
+    };
+    const dedentSelection = value => {
+      const lines = value.replace(/^\n|\n$/g,'').split('\n');
+      const indents = lines.filter(lineValue => lineValue.trim()).map(lineValue => (lineValue.match(/^\s*/) || [''])[0].length);
+      const minimum = indents.length ? Math.min(...indents) : 0;
+      return lines.map(lineValue => lineValue.slice(minimum)).join('\n');
+    };
+    const nearestTextIndex = (text,needle,hint) => {
+      if (!needle) return -1;
+      let found = text.indexOf(needle);
+      let nearest = found;
+      let distance = found < 0 ? Infinity : Math.abs(found - hint);
+      while (found >= 0) {
+        const nextDistance = Math.abs(found - hint);
+        if (nextDistance < distance) { nearest = found; distance = nextDistance; }
+        found = text.indexOf(needle,found + 1);
+      }
+      return nearest;
+    };
+    const insertSnippet = snippet => {
+      const source = builderCode.value;
+      const start = savedSnippetSelection.start;
+      const end = savedSnippetSelection.end;
+      const selected = source.slice(start,end);
+      const lineStart = source.lastIndexOf('\n',start - 1) + 1;
+      const linePrefix = source.slice(lineStart,start);
+      const baseIndent = (linePrefix.match(/^\s*/) || [''])[0];
+      let snippetSource = snippet.code;
+      let intendedText = snippet.firstSelection || '';
+      let selectIntendedText = intendedText !== '// code';
+      if (snippet.wrapSelection && selected) {
+        const normalized = dedentSelection(selected);
+        const wrapped = normalized.split('\n').map(lineValue => `  ${lineValue}`).join('\n');
+        snippetSource = `void (async () => {\n${wrapped}\n})();`;
+        intendedText = normalized.trim();
+        selectIntendedText = true;
+      }
+      const localSnippet = snippetSource.split('\n').map((lineValue,lineIndex) => lineIndex ? baseIndent + lineValue : lineValue).join('\n');
+      const locallyInserted = source.slice(0,start) + localSnippet + source.slice(end);
+      let finalSource = locallyInserted;
+      try {
+        if (/^\s*javascript:/i.test(locallyInserted)) {
+          new Function(bookmarkletBody(locallyInserted));
+          finalSource = formatBookmarkletSource(locallyInserted);
+          new Function(bookmarkletBody(finalSource));
+        }
+      } catch (_) {
+        finalSource = locallyInserted;
+      }
+      const hint = Math.round(finalSource.length * (start / Math.max(1,source.length)));
+      let intendedIndex = nearestTextIndex(finalSource,intendedText,hint);
+      if (intendedIndex < 0) intendedIndex = Math.min(finalSource.length,start + localSnippet.length);
+      if (selectIntendedText && intendedText && intendedIndex >= 0) {
+        replaceEditorDocument(finalSource,intendedIndex,intendedIndex + intendedText.length);
+      } else {
+        replaceEditorDocument(finalSource,intendedIndex,intendedIndex);
+      }
+      closeSnippetModal(false);
+      builderCode.focus();
+      compileBuilderCode();
+    };
+    const logicalCaretAfterFormat = (original,formatted,position) => {
+      const before = original.slice(0,position);
+      const match = before.match(/[A-Za-z_$][A-Za-z0-9_$]*$|(?:\d+(?:\.\d+)?)$/);
+      if (match) {
+        const hint = Math.round(formatted.length * (position / Math.max(1,original.length)));
+        const located = nearestTextIndex(formatted,match[0],hint);
+        if (located >= 0) return located + match[0].length;
+      }
+      return Math.min(formatted.length,Math.round(formatted.length * (position / Math.max(1,original.length))));
+    };
+    formatButton.addEventListener('click', () => {
+      const original = builderCode.value;
+      const originalCaret = builderCode.selectionStart;
+      clearTimeout(syntaxTimer);
+      try {
+        const formatted = formatBookmarkletSource(original);
+        new Function(bookmarkletBody(formatted));
+        const nextCaret = logicalCaretAfterFormat(original,formatted,originalCaret);
+        replaceEditorDocument(formatted,nextCaret,nextCaret);
+        setValidation('ok','Code formatted. Syntax is valid.');
+      } catch (error) {
+        setValidation('error',`Code could not be formatted. ${error.message}`);
+        builderCode.focus();
+        builderCode.setSelectionRange(originalCaret,originalCaret);
+      }
+    });
+    snippetsButton.addEventListener('click', openSnippetModal);
+    closeSnippetsButton.addEventListener('click', () => closeSnippetModal(true));
+    snippetModal.addEventListener('click', event => {
+      if (event.target === snippetModal) closeSnippetModal(true);
+    });
+    snippetList.addEventListener('click', event => {
+      const button = event.target.closest('button[data-snippet-id]');
+      if (!button) return;
+      const snippet = snippets.find(item => item.id === button.dataset.snippetId);
+      if (snippet) insertSnippet(snippet);
+    });
+    snippetModal.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSnippetModal(true);
+      }
+    });
+
     $('builderCopyCode').addEventListener('click', async () => {
       await copyText(builderCode.value, builderCode);
       flashButton($('builderCopyCode'), 'Copied', 'Copy code');
@@ -805,57 +1435,6 @@
       }
     });
 
-    const runnerScript = `
-      let token = '';
-      const send = (ok, message) => parent.postMessage({type:'bookmarklet-test-result',token,ok,message}, '*');
-      addEventListener('message', async event => {
-        if (!event.data || event.data.type !== 'run-bookmarklet') return;
-        token = event.data.token;
-        let failed = false;
-        const fail = error => {
-          if (failed) return;
-          failed = true;
-          send(false, error && (error.message || error.reason && error.reason.message) || String(error));
-        };
-        addEventListener('error', event => fail(event.error || event.message), {once:true});
-        addEventListener('unhandledrejection', event => fail(event.reason), {once:true});
-        try {
-          const result = (0, eval)(event.data.code);
-          if (result && typeof result.then === 'function') await result;
-          setTimeout(() => { if (!failed) send(true, 'No runtime error was reported.'); }, 450);
-        } catch (error) { fail(error); }
-      });
-    `;
-    const resetRunner = callback => {
-      runner.onload = callback;
-      runner.srcdoc = '<!doctype html><meta charset="utf-8"><scr' + 'ipt>' + runnerScript + '</scr' + 'ipt>';
-    };
-    testButton.addEventListener('click', () => {
-      if (!compileBuilderCode()) return;
-      clearTimeout(testTimeout);
-      activeTest = `${Date.now()}-${Math.random()}`;
-      setValidation('testing', 'Running in an isolated frame…');
-      testButton.disabled = true;
-      resetRunner(() => {
-        runner.contentWindow.postMessage({
-          type:'run-bookmarklet',
-          token:activeTest,
-          code:bookmarkletBody(builderCode.value.trim())
-        }, '*');
-      });
-      testTimeout = setTimeout(() => {
-        setValidation('error', 'The test did not finish. The code may contain a long-running loop or action.');
-        testButton.disabled = false;
-        runner.srcdoc = '';
-      }, 2500);
-    });
-    addEventListener('message', event => {
-      const data = event.data;
-      if (event.source !== runner.contentWindow || !data || data.type !== 'bookmarklet-test-result' || data.token !== activeTest) return;
-      clearTimeout(testTimeout);
-      testButton.disabled = false;
-      setValidation(data.ok ? 'ok' : 'error', data.ok ? data.message : `Runtime error: ${data.message}`);
-    });
     updateShareUrl();
     compileBuilderCode();
     if (navigator.brave && typeof navigator.brave.isBrave === 'function' && !requested) {
