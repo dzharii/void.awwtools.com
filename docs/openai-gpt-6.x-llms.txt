@@ -1,0 +1,10 @@
+# OpenAI GPT-6.x
+
+Relevance > chronology.
+Outcome > activity.
+Expected success = omit.
+Test counts, SHAs, IDs = omit unless requested/material.
+Failures, regressions, blockers, unverified = report.
+Approval labels require actual approval.
+No redundant statuses, recaps, self-praise, filler.
+Detail only when useful.
